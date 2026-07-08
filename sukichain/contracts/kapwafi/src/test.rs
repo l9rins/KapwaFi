@@ -2,17 +2,17 @@
 
 use soroban_sdk::{testutils::Address as _, Address, Env, Vec};
 
-use crate::{SukiChain, SukiChainClient};
+use crate::{KapwaFi, KapwaFiClient};
 
 fn create_token(env: &Env) -> Address {
     env.register_stellar_asset_contract(Address::generate(env))
 }
 
-fn setup() -> (Env, SukiChainClient, Address) {
+fn setup() -> (Env, KapwaFiClient, Address) {
     let env = Env::default();
     env.mock_all_auths();
-    let contract = env.register(SukiChain, ());
-    let client = SukiChainClient::new(&env, &contract);
+    let contract = env.register(KapwaFi, ());
+    let client = KapwaFiClient::new(&env, &contract);
     let admin = Address::generate(&env);
     let token = create_token(&env);
     client.initialize(&admin, &token);
@@ -127,7 +127,6 @@ fn test_vouch_and_disburse() {
     let members: Vec<Address> = vec![&env, alice.clone(), bob.clone(), carol.clone(), dave.clone()];
     client.create_group(&alice, &members, &1000, &86400);
 
-    // Fund the pool
     for member in [&alice, &bob, &carol, &dave] {
         mint_tokens(&env, &token, &member, 10_000);
         client.contribute(&member, &0);
@@ -136,22 +135,18 @@ fn test_vouch_and_disburse() {
     let group = client.get_group(&0);
     assert_eq!(group.pool_balance, 4000);
 
-    // Alice requests a loan
     let loan_id = client.request_loan(&alice, &0, &2000, &2592000);
 
-    // Bob vouches
     client.vouch_for_loan(&bob, &loan_id);
     let loan = client.get_loan(&loan_id);
     assert_eq!(loan.vouchers.len(), 1);
     assert_eq!(loan.disbursed, false);
 
-    // Carol vouches → majority reached → auto-disburse
     client.vouch_for_loan(&carol, &loan_id);
     let loan = client.get_loan(&loan_id);
     assert_eq!(loan.vouchers.len(), 2);
     assert_eq!(loan.disbursed, true);
 
-    // Pool should be 2000
     let group = client.get_group(&0);
     assert_eq!(group.pool_balance, 2000);
 }
@@ -167,18 +162,15 @@ fn test_repay_loan() {
     let members: Vec<Address> = vec![&env, alice.clone(), bob.clone(), carol.clone(), dave.clone()];
     client.create_group(&alice, &members, &1000, &86400);
 
-    // Fund pool
     for member in [&alice, &bob, &carol, &dave] {
         mint_tokens(&env, &token, &member, 10_000);
         client.contribute(&member, &0);
     }
 
-    // Request + vouch + disburse
     let loan_id = client.request_loan(&alice, &0, &2000, &2592000);
     client.vouch_for_loan(&bob, &loan_id);
     client.vouch_for_loan(&carol, &loan_id);
 
-    // Alice needs tokens to repay (2000 + 4% = 2080)
     mint_tokens(&env, &token, &alice, 10_000);
     client.repay_loan(&alice, &loan_id);
 

@@ -6,7 +6,7 @@ export default function Landing() {
       <div className="max-w-4xl mx-auto px-6 py-20">
         <div className="text-center mb-16">
           <h1 className="text-5xl font-bold mb-4">
-            Suki<span className="text-blue-400">Chain</span>
+            Kapwa<span className="text-blue-400">Fi</span>
           </h1>
           <p className="text-xl text-blue-300 italic mb-8">
             "No collateral. No shakedowns. Just people vouching for people."
@@ -26,7 +26,7 @@ export default function Landing() {
 
           <h2 className="text-2xl font-bold mb-4 text-green-300">The Solution</h2>
           <p className="text-gray-300 leading-relaxed">
-            SukiChain digitizes the Grameen-style joint-liability lending model on Stellar.
+            KapwaFi digitizes the Grameen-style joint-liability lending model on Stellar.
             Small trusted groups pool contributions into an on-chain treasury, build reputation
             through consistent participation, and unlock transparent, fixed-rate micro-loans
             backed by peer vouching instead of collateral.

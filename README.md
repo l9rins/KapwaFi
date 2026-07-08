@@ -1,8 +1,8 @@
-# SukiChain
+# KapwaFi
 
 **Peer-backed micro-credit on Stellar — no collateral, no shakedowns, just people vouching for people.**
 
-> One-liner: SukiChain turns the Filipino barkada's trust into bankable credit on Stellar.
+> One-liner: KapwaFi turns the Filipino barkada's trust into bankable credit on Stellar.
 
 ---
 
@@ -12,7 +12,7 @@ Filipino micro-entrepreneurs — sari-sari store owners, market vendors, tricycl
 
 ## The Solution
 
-SukiChain digitizes the **Grameen-style joint-liability lending model** on Stellar:
+KapwaFi digitizes the **Grameen-style joint-liability lending model** on Stellar:
 
 - Small trusted groups (4-8 members) pool contributions into an on-chain treasury
 - Members build an **on-chain reputation score** through consistent participation
@@ -50,7 +50,7 @@ SukiChain digitizes the **Grameen-style joint-liability lending model** on Stell
 
 | Contract | Address |
 |----------|---------|
-| SukiChain Lending | `CDYX7PMK2SBD763BJJGBVOMH3PHOKLZABRQLVCUDF72AZODR5DBJMWJN` |
+| KapwaFi Lending | `CDYX7PMK2SBD763BJJGBVOMH3PHOKLZABRQLVCUDF72AZODR5DBJMWJN` |
 | mUSDC Token | `CB74236ALKREJ3KJ4PFN3OEQ6M73MMVQSFJXAAK5P4EOC3WWCE4SUH2S` |
 
 ## Local Development
@@ -70,7 +70,7 @@ cd sukichain
 stellar contract build
 
 # Run tests (requires compatible host dependencies)
-cargo test --manifest-path contracts/sukichain/Cargo.toml
+cargo test --manifest-path contracts/kapwafi/Cargo.toml
 ```
 
 ### Frontend
@@ -140,7 +140,7 @@ Open [http://localhost:5173](http://localhost:5173) in your browser with Freight
 
 ## What Makes This Different
 
-| Feature | SukiChain | Traditional Microfinance | Loan Apps |
+| Feature | KapwaFi | Traditional Microfinance | Loan Apps |
 |---------|-----------|------------------------|-----------|
 | Collateral | None (peer vouching) | Required | None but predatory |
 | Interest | 4% flat | Varies | 20%+ with hidden fees |
@@ -173,4 +173,4 @@ MIT
 
 **Built for the APAC Stellar Hackathon — Local Finance & Real World Access**
 
-*One-line pitch: "SukiChain turns the Filipino barkada's trust into bankable credit — no collateral, no shakedowns, just people vouching for people."*
+*One-line pitch: "KapwaFi turns the Filipino barkada's trust into bankable credit — no collateral, no shakedowns, just people vouching for people."*
