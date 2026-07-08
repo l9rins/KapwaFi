@@ -30,8 +30,8 @@ export default function CreateGroup() {
     setLoading(true);
     setError("");
     try {
-      await createGroup(wallet.address, validMembers, Number(amount), Number(interval));
-      setResult({ groupId: 0 });
+      const { groupId } = await createGroup(wallet.address, validMembers, Number(amount), Number(interval));
+      setResult({ groupId: groupId ?? 0 });
     } catch (e: any) {
       setError(e.message || "Transaction failed");
     } finally {

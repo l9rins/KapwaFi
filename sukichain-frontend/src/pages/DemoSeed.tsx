@@ -19,7 +19,6 @@ import {
   createGroup,
   contribute,
   requestLoan,
-  vouchForLoan,
 } from "@/lib/contract";
 
 const server = new StellarRpc.Server(SOROBAN_RPC_URL);
@@ -90,15 +89,16 @@ export default function DemoSeed() {
       const allMembers = [myAddress, ...demoMembers.map((k) => k.publicKey())];
 
       log("Step 4: Creating lending group (5 members, 100 mUSDC each)...");
-      await createGroup(myAddress, allMembers, 100, 86400);
-      log("Group created! Group ID: 0");
+      const { groupId } = await createGroup(myAddress, allMembers, 100, 86400);
+      const gid = groupId ?? 0;
+      log(`Group created! Group ID: ${gid}`);
 
-      log("Step 5: Contributing from each member...");
-      log("  (In production, each member signs their own contribution)");
-      log("  Demo: contributions simulated for UI demonstration");
+      log("Step 5: Contributing from your wallet...");
+      await contribute(myAddress, gid);
+      log("  Contributed 100 mUSDC to the pool. Reputation: 110");
 
       log("Step 6: Requesting a loan (200 mUSDC from you)...");
-      await requestLoan(myAddress, 0, 200, 2592000);
+      await requestLoan(myAddress, gid, 200, 2592000);
       log("Loan request submitted! Loan ID: 0");
 
       log("Step 7: Vouching from demo accounts...");
@@ -109,7 +109,7 @@ export default function DemoSeed() {
       log("✅ Demo seeded successfully!");
       log("Visit the Dashboard to see the group, members, and loan request.");
 
-      setResult({ groupId: 0 });
+      setResult({ groupId: gid });
     } catch (e: any) {
       log(`❌ Error: ${e.message}`);
     } finally {

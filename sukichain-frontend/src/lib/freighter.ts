@@ -13,17 +13,21 @@ export async function connectWallet() {
 }
 
 export async function readWallet() {
-  const connected = await isConnected();
-  if (!connected) {
+  try {
+    const result = await isConnected();
+    if (!result.isConnected) {
+      return { connected: false, address: "", network: "" };
+    }
+    const { address } = await getAddress();
+    const details = await getNetworkDetails();
+    return {
+      connected: true,
+      address,
+      network: details.networkPassphrase,
+    };
+  } catch {
     return { connected: false, address: "", network: "" };
   }
-  const { address } = await getAddress();
-  const details = await getNetworkDetails();
-  return {
-    connected: true,
-    address,
-    network: details.networkPassphrase,
-  };
 }
 
 export async function signAndSubmit(xdr: string) {

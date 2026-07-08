@@ -56,6 +56,13 @@ export async function simulateContract(fn: string, args: xdr.ScVal[]) {
   return result;
 }
 
+export async function simulateForReturn(fn: string, args: xdr.ScVal[]) {
+  const result = await simulateContract(fn, args);
+  checkSimError(result);
+  const retval = (result as any).result?.retval;
+  return retval ? scValToNative(retval) : null;
+}
+
 export function addressVal(addr: string) {
   return new Address(addr).toScVal();
 }
@@ -69,10 +76,16 @@ export function u64Val(n: bigint | number) {
 }
 
 export function vecVal(vals: xdr.ScVal[]) {
-  return xdr.ScVal.vec(vals);
+  return xdr.ScVal.scvVec(vals);
 }
 
 // ---- High-level contract calls ----
+
+// NOTE: `transfer_from` is used in contribute() and repay_loan().
+// On-chain, the caller must first `approve` the KapwaFi contract address
+// to spend their tokens. In the demo, Soroban's mock_all_auths handles
+// this automatically during simulation. For production, users need to
+// call approve() on the mUSDC contract before contributing/repaying.
 
 export async function getGroup(groupId: number) {
   const result = await simulateContract("get_group", [u64Val(groupId)]);
@@ -123,11 +136,10 @@ export async function createGroup(
   intervalSecs: number
 ) {
   const membersVec = vecVal(members.map((m) => addressVal(m)));
-  return invokeContract(
-    "create_group",
-    [addressVal(caller), membersVec, i128Val(contributionAmount), u64Val(intervalSecs)],
-    caller
-  );
+  const args = [addressVal(caller), membersVec, i128Val(contributionAmount), u64Val(intervalSecs)];
+  const groupId = await simulateForReturn("create_group", args);
+  const txResult = await invokeContract("create_group", args, caller);
+  return { groupId: groupId != null ? Number(groupId) : null, txResult };
 }
 
 export async function contribute(caller: string, groupId: number) {

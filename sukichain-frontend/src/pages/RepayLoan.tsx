@@ -9,16 +9,17 @@ export default function RepayLoan() {
   const navigate = useNavigate();
   const { wallet, connect, loading: walletLoading } = useWallet();
   const [loading, setLoading] = useState(false);
+  const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
   const handleRepay = async () => {
     if (!wallet.address) return;
     setLoading(true);
     try {
       await repayLoan(wallet.address, lid);
-      alert("Loan repaid successfully! Your reputation has increased.");
-      navigate(`/group/${groupId}`);
+      setToast({ type: "success", message: "Loan repaid successfully! Your reputation has increased." });
+      setTimeout(() => navigate(`/group/${groupId}`), 2000);
     } catch (e: any) {
-      alert(e.message || "Failed to repay");
+      setToast({ type: "error", message: e.message || "Failed to repay" });
     } finally {
       setLoading(false);
     }
@@ -27,6 +28,14 @@ export default function RepayLoan() {
   return (
     <div className="min-h-screen bg-slate-50 py-12">
       <div className="max-w-lg mx-auto px-6">
+        {toast && (
+          <div className={`mb-4 p-3 rounded-lg text-sm font-medium ${
+            toast.type === "success" ? "bg-green-50 text-green-800 border border-green-200" : "bg-red-50 text-red-800 border border-red-200"
+          }`}>
+            {toast.message}
+            <button onClick={() => setToast(null)} className="ml-2 underline">dismiss</button>
+          </div>
+        )}
         <h1 className="text-3xl font-bold mb-8 text-slate-900">Repay Loan</h1>
 
         {!wallet.connected ? (

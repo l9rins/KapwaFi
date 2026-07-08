@@ -10,16 +10,17 @@ export default function VouchPage() {
   const { wallet, connect, loading: walletLoading } = useWallet();
   const [loading, setLoading] = useState(false);
   const [loan, setLoan] = useState<any>(null);
+  const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
   const handleVouch = async () => {
     if (!wallet.address) return;
     setLoading(true);
     try {
       await vouchForLoan(wallet.address, id);
-      alert("Vouch recorded! If majority reached, loan is auto-disbursed.");
-      navigate(-1);
+      setToast({ type: "success", message: "Vouch recorded! If majority reached, loan is auto-disbursed." });
+      setTimeout(() => navigate(-1), 2000);
     } catch (e: any) {
-      alert(e.message || "Failed to vouch");
+      setToast({ type: "error", message: e.message || "Failed to vouch" });
     } finally {
       setLoading(false);
     }
@@ -28,6 +29,14 @@ export default function VouchPage() {
   return (
     <div className="min-h-screen bg-slate-50 py-12">
       <div className="max-w-lg mx-auto px-6">
+        {toast && (
+          <div className={`mb-4 p-3 rounded-lg text-sm font-medium ${
+            toast.type === "success" ? "bg-green-50 text-green-800 border border-green-200" : "bg-red-50 text-red-800 border border-red-200"
+          }`}>
+            {toast.message}
+            <button onClick={() => setToast(null)} className="ml-2 underline">dismiss</button>
+          </div>
+        )}
         <h1 className="text-3xl font-bold mb-8 text-slate-900">Vouch for Loan</h1>
 
         {!wallet.connected ? (

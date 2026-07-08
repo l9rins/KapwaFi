@@ -1,22 +1,11 @@
-# Soroban Project
+# KapwaFi Smart Contract
 
-## Project Structure
+This is the Soroban smart contract for KapwaFi. See the [root README](../README.md) for full documentation.
 
-This repository uses the recommended structure for a Soroban project:
+## Build
 
-```text
-.
-├── contracts
-│   └── hello_world
-│       ├── src
-│       │   ├── lib.rs
-│       │   └── test.rs
-│       └── Cargo.toml
-├── Cargo.toml
-└── README.md
+```bash
+stellar contract build
 ```
 
-- New Soroban contracts can be put in `contracts`, each in their own directory. There is already a `hello_world` contract in there to get you started.
-- If you initialized this project with any other example contracts via `--with-example`, those contracts will be in the `contracts` directory as well.
-- Contracts should have their own `Cargo.toml` files that rely on the top-level `Cargo.toml` workspace for their dependencies.
-- Frontend libraries can be added to the top-level directory as well. If you initialized this project with a frontend template via `--frontend-template` you will have those files already included.
+The compiled WASM is output to `target/wasm32v1-none/release/kapwafi.wasm`.

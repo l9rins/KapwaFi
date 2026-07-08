@@ -12,6 +12,7 @@ export default function Dashboard() {
   const [loans, setLoans] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [contributing, setContributing] = useState(false);
+  const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
   useEffect(() => {
     loadData();
@@ -50,8 +51,9 @@ export default function Dashboard() {
     try {
       await contribute(wallet.address, groupId);
       await loadData();
+      setToast({ type: "success", message: "Contribution successful! Pool balance updated." });
     } catch (e: any) {
-      alert(e.message || "Failed");
+      setToast({ type: "error", message: e.message || "Failed to contribute" });
     } finally {
       setContributing(false);
     }
@@ -83,6 +85,14 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-slate-50 py-8">
       <div className="max-w-3xl mx-auto px-6">
+        {toast && (
+          <div className={`mb-4 p-3 rounded-lg text-sm font-medium ${
+            toast.type === "success" ? "bg-green-50 text-green-800 border border-green-200" : "bg-red-50 text-red-800 border border-red-200"
+          }`}>
+            {toast.message}
+            <button onClick={() => setToast(null)} className="ml-2 underline">dismiss</button>
+          </div>
+        )}
         <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="text-3xl font-bold text-slate-900">Group #{groupId}</h1>

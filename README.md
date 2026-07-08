@@ -148,6 +148,12 @@ Open [http://localhost:5173](http://localhost:5173) in your browser with Freight
 | Collection | Community accountability | Field officers | Harassment |
 | Reputation | On-chain, portable | Internal only | Black-box scoring |
 
+## Demo Video
+
+> *Recording coming soon — watch the full loop from group creation to loan repayment on Stellar Testnet.*
+
+<!-- TODO: Embed Loom/YouTube demo here before hackathon submission -->
+
 ## Design Decisions
 
 - **Single contract** instead of multiple — simpler for hackathon, easier to demo in 3 minutes

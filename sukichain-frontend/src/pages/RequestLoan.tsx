@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useWallet } from "@/hooks/useWallet";
 import { requestLoan, getMember } from "@/lib/contract";
@@ -12,6 +12,7 @@ export default function RequestLoan() {
   const [duration, setDuration] = useState("2592000");
   const [loading, setLoading] = useState(false);
   const [memberData, setMemberData] = useState<any>(null);
+  const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
   const loadMember = async () => {
     if (!wallet.address) return;
@@ -21,9 +22,9 @@ export default function RequestLoan() {
     } catch {}
   };
 
-  useState(() => {
+  useEffect(() => {
     if (wallet.address) loadMember();
-  });
+  }, [wallet.address]);
 
   const maxLoan = memberData ? memberData.total_contributed * 3 : 0;
   const eligible = memberData && memberData.reputation_score >= 100 && !memberData.active_loan_id;
@@ -35,7 +36,7 @@ export default function RequestLoan() {
       await requestLoan(wallet.address, groupId, Number(amount), Number(duration));
       navigate(`/group/${groupId}`);
     } catch (e: any) {
-      alert(e.message || "Failed");
+      setToast({ type: "error", message: e.message || "Failed" });
     } finally {
       setLoading(false);
     }
@@ -44,6 +45,14 @@ export default function RequestLoan() {
   return (
     <div className="min-h-screen bg-slate-50 py-12">
       <div className="max-w-lg mx-auto px-6">
+        {toast && (
+          <div className={`mb-4 p-3 rounded-lg text-sm font-medium ${
+            toast.type === "success" ? "bg-green-50 text-green-800 border border-green-200" : "bg-red-50 text-red-800 border border-red-200"
+          }`}>
+            {toast.message}
+            <button onClick={() => setToast(null)} className="ml-2 underline">dismiss</button>
+          </div>
+        )}
         <h1 className="text-3xl font-bold mb-8 text-slate-900">Request a Loan</h1>
 
         {!wallet.connected ? (

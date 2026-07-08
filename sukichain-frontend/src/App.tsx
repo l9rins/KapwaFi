@@ -6,6 +6,7 @@ import RequestLoan from "./pages/RequestLoan";
 import VouchPage from "./pages/VouchPage";
 import RepayLoan from "./pages/RepayLoan";
 import DemoSeed from "./pages/DemoSeed";
+import NotFound from "./pages/NotFound";
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
         <Route path="/loan/:loanId/vouch" element={<VouchPage />} />
         <Route path="/group/:id/loan/:loanId/repay" element={<RepayLoan />} />
         <Route path="/demo-seed" element={<DemoSeed />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   );
