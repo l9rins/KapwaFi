@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useWallet } from "@/hooks/useWallet";
 import { repayLoan, getLoan } from "@/lib/contract";
+import { STELLAR_EXPERT_TX } from "@/lib/constants";
 
 export default function RepayLoan() {
   const { id: groupId, loanId } = useParams();
@@ -9,14 +10,18 @@ export default function RepayLoan() {
   const navigate = useNavigate();
   const { wallet, connect, loading: walletLoading } = useWallet();
   const [loading, setLoading] = useState(false);
-  const [toast, setToast] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const [toast, setToast] = useState<{ type: "success" | "error"; message: string; txHash?: string } | null>(null);
 
   const handleRepay = async () => {
     if (!wallet.address) return;
     setLoading(true);
     try {
-      await repayLoan(wallet.address, lid);
-      setToast({ type: "success", message: "Loan repaid successfully! Your reputation has increased." });
+      const result = await repayLoan(wallet.address, lid);
+      setToast({
+        type: "success",
+        message: "Loan repaid successfully! Your reputation has increased.",
+        txHash: result?.hash,
+      });
       setTimeout(() => navigate(`/group/${groupId}`), 2000);
     } catch (e: any) {
       setToast({ type: "error", message: e.message || "Failed to repay" });
@@ -33,7 +38,12 @@ export default function RepayLoan() {
             toast.type === "success" ? "bg-green-50 text-green-800 border border-green-200" : "bg-red-50 text-red-800 border border-red-200"
           }`}>
             {toast.message}
-            <button onClick={() => setToast(null)} className="ml-2 underline">dismiss</button>
+            {toast.txHash && (
+              <a href={`${STELLAR_EXPERT_TX}/${toast.txHash}`} target="_blank" rel="noopener noreferrer" className="ml-2 underline font-normal">
+                View TX &rarr;
+              </a>
+            )}
+            <button onClick={() => setToast(null)} className="ml-2 underline font-normal">dismiss</button>
           </div>
         )}
         <h1 className="text-3xl font-bold mb-8 text-slate-900">Repay Loan</h1>

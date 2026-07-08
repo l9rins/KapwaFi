@@ -40,6 +40,27 @@ export async function invokeContract(fn: string, args: xdr.ScVal[], sourceAddres
   return result;
 }
 
+export async function buildAndSendRawTx(
+  sourceKeypair: { publicKey(): string; sign(tx: any): void },
+  fn: string,
+  args: xdr.ScVal[]
+) {
+  const sourceAccount = await server.getAccount(sourceKeypair.publicKey());
+  const contract = new Contract(CONTRACT_ID);
+  const operation = contract.call(fn, ...args);
+  const tx = new TransactionBuilder(sourceAccount, {
+    fee: BASE_FEE,
+    networkPassphrase: NETWORK_PASSPHRASE,
+  })
+    .addOperation(operation)
+    .setTimeout(30)
+    .build();
+
+  sourceKeypair.sign(tx);
+  const result = await server.sendTransaction(tx);
+  return result;
+}
+
 export async function simulateContract(fn: string, args: xdr.ScVal[]) {
   const sourceAccount = await server.getAccount("GCLH6RIXRPBWMG7T65N5EUB5YZNI6GM3CS6H7B4SWDXVNAPCGUICHHBP");
   const contract = new Contract(CONTRACT_ID);

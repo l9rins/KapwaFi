@@ -5,3 +5,4 @@ export const MUSDC_ID = import.meta.env.VITE_MUSDC_ID || "CB74236ALKREJ3KJ4PFN3O
 export const INTEREST_RATE_BPS = 400;
 export const LOAN_MULTIPLIER = 3;
 export const INITIAL_REPUTATION = 100;
+export const STELLAR_EXPERT_TX = "https://stellar.expert/testnet/tx";

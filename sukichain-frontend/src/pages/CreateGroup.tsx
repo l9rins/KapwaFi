@@ -72,7 +72,7 @@ export default function CreateGroup() {
           </button>
         ) : (
           <div className="space-y-6">
-            <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-sm text-green-800">
+            <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-sm text-green-800 break-all">
               Connected: {wallet.address.slice(0, 8)}...{wallet.address.slice(-4)}
             </div>
 
@@ -86,7 +86,7 @@ export default function CreateGroup() {
                     value={m}
                     onChange={(e) => updateMember(i, e.target.value)}
                     placeholder="G... address"
-                    className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                    className="flex-1 min-w-0 border border-gray-300 rounded-lg px-3 py-2 text-sm"
                   />
                   <button
                     onClick={() => removeMember(i)}
