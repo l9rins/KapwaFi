@@ -1,8 +1,17 @@
 # KapwaFi
 
-**Peer-backed micro-credit on Stellar — no collateral, no shakedowns, just people vouching for people.**
+> **Peer-backed micro-credit on Stellar — no collateral, no shakedowns, just people vouching for people.**
 
-> One-liner: KapwaFi turns the Filipino barkada's trust into bankable credit on Stellar.
+## Project Description
+
+KapwaFi digitizes the Grameen-style joint-liability lending model on Stellar. Small trusted groups (4-8 members) pool mUSDC contributions into an on-chain treasury, build portable reputation scores through consistent participation, and unlock transparent, fixed-rate micro-loans backed by peer vouching instead of collateral. 4% flat interest vs ~20% from informal lenders. Built for the 99.6% of Philippine MSMEs locked out of formal credit.
+
+| Field | Value |
+|-------|-------|
+| Contract Address | `CDYX7PMK2SBD763BJJGBVOMH3PHOKLZABRQLVCUDF72AZODR5DBJMWJN` |
+| mUSDC Token | `CB74236ALKREJ3KJ4PFN3OEQ6M73MMVQSFJXAAK5P4EOC3WWCE4SUH2S` |
+| Network | Stellar Testnet |
+| GitHub | https://github.com/l9rins/KapwaFi |
 
 ---
 
