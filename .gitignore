@@ -1,0 +1,7 @@
+node_modules/
+target/
+dist/
+.env
+*.wasm
+*.wasm.hash
+.DS_Store

@@ -1,0 +1,24 @@
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Landing from "./pages/Landing";
+import CreateGroup from "./pages/CreateGroup";
+import Dashboard from "./pages/Dashboard";
+import RequestLoan from "./pages/RequestLoan";
+import VouchPage from "./pages/VouchPage";
+import RepayLoan from "./pages/RepayLoan";
+import DemoSeed from "./pages/DemoSeed";
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/create-group" element={<CreateGroup />} />
+        <Route path="/group/:id" element={<Dashboard />} />
+        <Route path="/group/:id/request-loan" element={<RequestLoan />} />
+        <Route path="/loan/:loanId/vouch" element={<VouchPage />} />
+        <Route path="/group/:id/loan/:loanId/repay" element={<RepayLoan />} />
+        <Route path="/demo-seed" element={<DemoSeed />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
