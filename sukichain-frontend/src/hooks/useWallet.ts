@@ -5,9 +5,10 @@ export interface WalletState {
   connected: boolean;
   address: string;
   network: string;
+  networkError: string;
 }
 
-const initial: WalletState = { connected: false, address: "", network: "" };
+const initial: WalletState = { connected: false, address: "", network: "", networkError: "" };
 
 export function useWallet() {
   const [wallet, setWallet] = useState<WalletState>(initial);

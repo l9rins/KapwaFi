@@ -5,6 +5,7 @@ import {
   signTransaction,
   getNetworkDetails,
 } from "@stellar/freighter-api";
+import { NETWORK_PASSPHRASE } from "./constants";
 
 export async function connectWallet() {
   const access = await requestAccess();
@@ -16,17 +17,21 @@ export async function readWallet() {
   try {
     const result = await isConnected();
     if (!result.isConnected) {
-      return { connected: false, address: "", network: "" };
+      return { connected: false, address: "", network: "", networkError: "" };
     }
     const { address } = await getAddress();
     const details = await getNetworkDetails();
+    const networkError = details.networkPassphrase !== NETWORK_PASSPHRASE
+      ? `Wallet is on wrong network. Expected testnet.`
+      : "";
     return {
       connected: true,
       address,
       network: details.networkPassphrase,
+      networkError,
     };
   } catch {
-    return { connected: false, address: "", network: "" };
+    return { connected: false, address: "", network: "", networkError: "" };
   }
 }
 

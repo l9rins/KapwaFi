@@ -9,6 +9,7 @@ import RepayLoan from "./pages/RepayLoan";
 import DemoSeed from "./pages/DemoSeed";
 import CreditProfile from "./pages/CreditProfile";
 import AdminPanel from "./pages/AdminPanel";
+import LeaderboardPage from "./pages/Leaderboard";
 import NotFound from "./pages/NotFound";
 
 export default function App() {
@@ -24,6 +25,7 @@ export default function App() {
         <Route path="/group/:id/loan/:loanId/repay" element={<RepayLoan />} />
         <Route path="/credit/:address?" element={<CreditProfile />} />
         <Route path="/admin" element={<AdminPanel />} />
+        <Route path="/leaderboard" element={<LeaderboardPage />} />
         <Route path="/demo-seed" element={<DemoSeed />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

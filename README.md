@@ -2,6 +2,14 @@
 
 > **Peer-backed micro-credit on Stellar — no collateral, no shakedowns, just people vouching for people.**
 
+## Quick Start
+
+```bash
+cd sukichain-frontend && npm install && npm run dev
+```
+
+Open [http://localhost:5173](http://localhost:5173) — click **"Demo: See It Work"** to try the full loop instantly.
+
 ## Project Description
 
 KapwaFi digitizes the Grameen-style joint-liability lending model on Stellar. Small trusted groups (4-8 members) pool mUSDC contributions into an on-chain treasury, build portable reputation scores through consistent participation, and unlock transparent, fixed-rate micro-loans backed by peer vouching instead of collateral. 4% flat interest vs ~20% from informal lenders. Built for the 99.6% of Philippine MSMEs locked out of formal credit.
@@ -133,6 +141,17 @@ Open [http://localhost:5173](http://localhost:5173) in your browser with Freight
 - **Reputation per repayment**: +20
 - **Reputation penalty on default**: -20
 - **Minimum reputation for loan**: 100
+
+## Product Features
+
+- **Live Activity Feed** — real-time on-chain events from contract (`server.getEvents()`)
+- **Reputation Leaderboard** — tiered credit scoring (Gold/Silver/Bronze) with on-chain reputation
+- **Credit Profiles** — per-member reputation gauge, loan history, peer vouching stats
+- **Admin Panel** — contract details, protocol parameters, deployer-only access
+- **Network Detection** — automatic testnet mismatch warning in navbar
+- **Transaction Polling** — `server.pollTransaction()` for confirmed ledger status
+- **Stellar Expert Links** — every toast notification links to the transaction on Stellar Expert
+- **Demo Mode** — one-click seeded demo with real on-chain vouching from generated keypairs
 
 ## Demo Script (3-Minute Pitch)
 

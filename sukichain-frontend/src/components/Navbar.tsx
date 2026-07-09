@@ -13,6 +13,11 @@ export default function Navbar() {
 
   return (
     <nav className="bg-white border-b border-gray-200 sticky top-0 z-50">
+      {wallet.networkError && (
+        <div className="bg-red-600 text-white text-xs text-center py-1 px-4">
+          {wallet.networkError} Please switch Freighter to Testnet.
+        </div>
+      )}
       <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
         <Link to="/" className="text-xl font-bold text-slate-900">
           Kapwa<span className="text-blue-600">Fi</span>
@@ -22,6 +27,9 @@ export default function Navbar() {
         <div className="hidden md:flex items-center gap-4">
           <Link to="/create-group" className={`text-sm font-medium ${isActive("/create-group") ? "text-blue-600" : "text-gray-600 hover:text-gray-900"}`}>
             Create Group
+          </Link>
+          <Link to="/leaderboard" className={`text-sm font-medium ${isActive("/leaderboard") ? "text-blue-600" : "text-gray-600 hover:text-gray-900"}`}>
+            Leaderboard
           </Link>
           {wallet.connected && (
             <span className="text-xs text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
@@ -58,6 +66,10 @@ export default function Navbar() {
           <Link to="/create-group" onClick={() => setMenuOpen(false)}
             className="block text-sm font-medium text-gray-700 hover:text-blue-600">
             Create Group
+          </Link>
+          <Link to="/leaderboard" onClick={() => setMenuOpen(false)}
+            className="block text-sm font-medium text-gray-700 hover:text-blue-600">
+            Leaderboard
           </Link>
           {wallet.connected && (
             <div className="text-xs text-gray-500 bg-gray-100 px-3 py-1 rounded-full inline-block">

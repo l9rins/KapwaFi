@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { CONTRACT_ID, MUSDC_ID, STELLAR_EXPERT_TX } from "@/lib/constants";
+import ActivityFeed from "@/components/ActivityFeed";
 
 export default function Landing() {
   return (
@@ -113,6 +114,42 @@ export default function Landing() {
             <div className="text-3xl font-bold text-blue-400 mb-2">3x</div>
             <div className="text-sm text-gray-400">Loan cap (your contributions)</div>
           </div>
+        </div>
+
+        {/* Why Stellar */}
+        <div className="bg-white/5 backdrop-blur rounded-2xl p-8 mb-12 border border-white/10">
+          <h2 className="text-2xl font-bold mb-6 text-center text-white">Why Stellar</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="text-center">
+              <div className="text-3xl mb-3">&#9889;</div>
+              <div className="text-lg font-bold text-white mb-1">Low Fees</div>
+              <div className="text-sm text-gray-400">
+                Micro-transactions need micro-fees. Stellar TX fees are fractions of a cent — critical for lending 10-100 mUSDC at a time.
+              </div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl mb-3">&#128640;</div>
+              <div className="text-lg font-bold text-white mb-1">Fast Finality</div>
+              <div className="text-sm text-gray-400">
+                5-6 second ledger close time. Loans disburse instantly when majority vouches. No waiting for block confirmations.
+              </div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl mb-3">&#128274;</div>
+              <div className="text-lg font-bold text-white mb-1">Soroban Smart Contracts</div>
+              <div className="text-sm text-gray-400">
+                Rust-based, secure, purpose-built for DeFi. Our 13-function contract compiles to just 13KB WASM.
+              </div>
+            </div>
+          </div>
+          <div className="mt-6 text-center text-sm text-gray-500">
+            Built with Soroban SDK v26.1.0 · Freighter Wallet · Stellar Asset Contract (mUSDC)
+          </div>
+        </div>
+
+        {/* Live Activity */}
+        <div className="mb-12">
+          <ActivityFeed />
         </div>
 
         {/* CTA */}

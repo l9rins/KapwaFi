@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { useWallet } from "@/hooks/useWallet";
 import { getGroup, getMember, getGroupLoans, contribute } from "@/lib/contract";
 import { STELLAR_EXPERT_TX, CONTRACT_ID } from "@/lib/constants";
+import ActivityFeed from "@/components/ActivityFeed";
 
 export default function Dashboard() {
   const { id } = useParams();
@@ -135,6 +136,11 @@ export default function Dashboard() {
           >
             {contributing ? "Contributing..." : `Contribute ${group.contribution_amount} mUSDC`}
           </button>
+        </div>
+
+        {/* Activity Feed */}
+        <div className="mb-8">
+          <ActivityFeed compact />
         </div>
 
         {/* Members */}

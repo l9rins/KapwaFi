@@ -36,8 +36,17 @@ export async function invokeContract(fn: string, args: xdr.ScVal[], sourceAddres
 
   const signedXdr = await signAndSubmit(tx.toXDR());
   const resultTx = TransactionBuilder.fromXDR(signedXdr, NETWORK_PASSPHRASE);
-  const result = await server.sendTransaction(resultTx);
-  return result;
+  const sendResult = await server.sendTransaction(resultTx);
+
+  if (sendResult.hash) {
+    try {
+      await server.pollTransaction(sendResult.hash);
+    } catch {
+      // Poll timeout — tx may still land
+    }
+  }
+
+  return sendResult;
 }
 
 export async function buildAndSendRawTx(

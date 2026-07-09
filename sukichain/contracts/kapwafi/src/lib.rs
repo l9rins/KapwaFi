@@ -1,7 +1,8 @@
 #![no_std]
 
 use soroban_sdk::{
-    contract, contractimpl, contracttype, Address, Env, Vec,
+    contract, contractimpl, contracttype, contracterror,
+    symbol_short, Address, Env, Vec,
 };
 
 const INTEREST_RATE_BPS: u32 = 400;
@@ -13,6 +14,35 @@ const REPUTATION_PENALTY_DEFAULT: u32 = 20;
 const MIN_REPUTATION_FOR_LOAN: u32 = 100;
 const MIN_GROUP_SIZE: u32 = 4;
 const MAX_GROUP_SIZE: u32 = 8;
+
+#[contracterror]
+#[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
+#[repr(u32)]
+pub enum Error {
+    AlreadyInitialized = 1,
+    GroupTooSmall = 2,
+    GroupTooLarge = 3,
+    ContributionNotPositive = 4,
+    CreatorNotMember = 5,
+    GroupNotFound = 6,
+    NotGroupMember = 7,
+    TokenNotSet = 8,
+    MemberNotFound = 9,
+    ReputationTooLow = 10,
+    AlreadyHasActiveLoan = 11,
+    ExceedsLoanCap = 12,
+    AmountNotPositive = 13,
+    LoanNotFound = 14,
+    LoanAlreadyDisbursed = 15,
+    LoanAlreadyClosed = 16,
+    AlreadyVouched = 17,
+    BorrowerCannotVouch = 18,
+    OnlyBorrowerCanRepay = 19,
+    LoanNotDisbursed = 20,
+    LoanAlreadyRepaid = 21,
+    LoanAlreadyDefaulted = 22,
+    LoanNotYetDue = 23,
+}
 
 #[contracttype]
 #[derive(Clone)]
@@ -73,6 +103,11 @@ impl KapwaFi {
         }
         admin.require_auth();
         env.storage().instance().set(&DataKey::TokenAddress, &token);
+
+        env.events().publish(
+            (symbol_short!("init"),),
+            (admin, token),
+        );
     }
 
     pub fn create_group(
@@ -84,7 +119,10 @@ impl KapwaFi {
     ) -> u64 {
         caller.require_auth();
         let size = members.len();
-        if size < MIN_GROUP_SIZE || size > MAX_GROUP_SIZE {
+        if size < MIN_GROUP_SIZE {
+            panic!("group size must be 4-8 members");
+        }
+        if size > MAX_GROUP_SIZE {
             panic!("group size must be 4-8 members");
         }
         if contribution_amount <= 0 {
@@ -121,6 +159,11 @@ impl KapwaFi {
             env.storage().instance().set(&DataKey::Member(member), &record);
         }
 
+        env.events().publish(
+            (symbol_short!("new_grp"),),
+            (group_id, caller, size, contribution_amount),
+        );
+
         group_id
     }
 
@@ -147,7 +190,12 @@ impl KapwaFi {
         record.total_contributed += group.contribution_amount;
         record.consecutive_on_time += 1;
         record.reputation_score += REPUTATION_PER_CONTRIBUTION;
-        env.storage().instance().set(&DataKey::Member(caller), &record);
+        env.storage().instance().set(&DataKey::Member(caller.clone()), &record);
+
+        env.events().publish(
+            (symbol_short!("contrib"),),
+            (group_id, caller, group.contribution_amount, record.reputation_score),
+        );
     }
 
     pub fn get_reputation(env: Env, address: Address) -> u32 {
@@ -228,7 +276,12 @@ impl KapwaFi {
         env.storage().instance().set(&DataKey::LoansByGroup(group_id), &loans);
 
         record.active_loan_id = Some(loan_id);
-        env.storage().instance().set(&DataKey::Member(caller), &record);
+        env.storage().instance().set(&DataKey::Member(caller.clone()), &record);
+
+        env.events().publish(
+            (symbol_short!("loan_req"),),
+            (loan_id, group_id, caller, amount, duration_secs),
+        );
 
         loan_id
     }
@@ -244,7 +297,7 @@ impl KapwaFi {
         let group: Group = env.storage().instance().get(&DataKey::Group(loan.group_id)).expect("group not found");
         if !group.members.contains(&caller) { panic!("not a group member"); }
 
-        loan.vouchers.push_back(caller);
+        loan.vouchers.push_back(caller.clone());
 
         let total_other = group.members.len() - 1;
         let majority = total_other / 2 + 1;
@@ -259,7 +312,17 @@ impl KapwaFi {
             updated_group.pool_balance -= loan.principal;
             env.storage().instance().set(&DataKey::Group(group.id), &updated_group);
             loan.disbursed = true;
+
+            env.events().publish(
+                (symbol_short!("disbursed"),),
+                (loan_id, loan.borrower.clone(), loan.principal, loan.vouchers.len()),
+            );
         }
+
+        env.events().publish(
+            (symbol_short!("vouch"),),
+            (loan_id, caller, loan.vouchers.len(), majority),
+        );
 
         env.storage().instance().set(&DataKey::Loan(loan_id), &loan);
     }
@@ -289,12 +352,17 @@ impl KapwaFi {
         let mut record: MemberRecord = env.storage().instance().get(&DataKey::Member(caller.clone())).expect("member not found");
         record.active_loan_id = None;
         record.reputation_score += REPUTATION_PER_REPAYMENT;
-        env.storage().instance().set(&DataKey::Member(caller), &record);
+        env.storage().instance().set(&DataKey::Member(caller.clone()), &record);
+
+        env.events().publish(
+            (symbol_short!("repaid"),),
+            (loan_id, caller, total_due, record.reputation_score),
+        );
     }
 
     pub fn check_default(env: Env, loan_id: u64) {
         let mut loan: LoanRecord = env.storage().instance().get(&DataKey::Loan(loan_id)).expect("loan not found");
-        if loan.repaid { panic!("loan already repaid"); }
+        if loan.repaid { panic!("already repaid"); }
         if loan.defaulted { panic!("already defaulted"); }
         if !loan.disbursed { panic!("loan not yet disbursed"); }
 
@@ -311,6 +379,11 @@ impl KapwaFi {
         } else {
             record.reputation_score = 0;
         }
-        env.storage().instance().set(&DataKey::Member(loan.borrower), &record);
+        env.storage().instance().set(&DataKey::Member(loan.borrower.clone()), &record);
+
+        env.events().publish(
+            (symbol_short!("default"),),
+            (loan_id, loan.borrower, record.reputation_score),
+        );
     }
 }
